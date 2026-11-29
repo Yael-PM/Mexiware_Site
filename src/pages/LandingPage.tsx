@@ -1,223 +1,105 @@
-import React from 'react'
+import { useState, type FormEvent } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { ArrowDown, ArrowUpRight, Asterisk, Blocks, BrainCircuit, Brush, ChartNoAxesCombined, Code2, Layers3, Radio, Sparkles } from 'lucide-react'
 import { Navbar } from '../components/Navbar'
-import { Link } from 'react-router-dom'
-import { ServiceBentoCard } from '../components/ServiceBentoCard'
+import { SEO } from '../components/SEO'
+import mexiwareLogo from '../assets/MEXIWARE.png'
+import heroBackdrop from '../assets/Hero_Back.jpeg'
 
-// --- Importación de Iconos desde lucide-react ---
-import {
-  Globe,
-  Server,
-  Cloud,
-  Briefcase,
-  GraduationCap,
-  Bot,
-  Smartphone,
-  Brain,
-  Webhook
-} from 'lucide-react'
+type Discipline = 'branding' | 'software' | 'marketing'
 
-function DepartmentCard({ title, subtitle, description }: { title: string; subtitle: string; description: string }) {
-  return (
-    <div className="group relative overflow-hidden rounded-[2rem] border border-white/5 bg-gradient-to-b from-white/[0.05] to-transparent p-10 text-center transition-all duration-500 hover:border-blue-500/30 hover:bg-[#0c0c16]">
-      <h4 className="text-[10px] font-bold tracking-[0.3em] text-blue-400 mb-4 uppercase">{subtitle}</h4>
-      <h3 className="text-2xl font-bold tracking-wider text-white mb-4">{title}</h3>
-      <p className="text-sm leading-relaxed text-white/50">{description}</p>
-      <div className="absolute -bottom-10 left-1/2 h-20 w-3/4 -translate-x-1/2 rounded-full bg-blue-600/30 blur-[40px] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-    </div>
-  )
-}
+const experiences = {
+  branding: {
+    name: 'Branding', eyebrow: 'Identity · Perception · Character',
+    title: <>Las marcas<br />no solo se ven.<br /><em>Se construyen.</em></>,
+    description: 'Desarrollamos identidades y sistemas de marca que proyectan profesionalismo, diferencian tu negocio y construyen reconocimiento.',
+    cta: 'Proyecta la confianza que tu marca merece', secondary: 'Conoce el enfoque',
+    intro: 'Una marca clara cambia la forma en que tu empresa entra en la conversación.',
+    introText: 'Alineamos estrategia, identidad y aplicaciones para que cada punto de contacto comunique el valor real de tu negocio.',
+    services: ['Branding estratégico', 'Identidad corporativa', 'Naming y posicionamiento', 'Logotipo y sistema visual', 'Brandbooks y manuales', 'Material comercial'],
+    tag: '01 / IDENTIDAD', visual: 'BRAND', motif: 'Marca con intención.',
+  },
+  software: {
+    name: 'Software', eyebrow: 'Engineering · Intelligence · Possibility',
+    title: <>Convertimos complejidad<br />en capacidad<br /><em>tecnológica.</em></>,
+    description: 'Diseñamos y desarrollamos soluciones que optimizan operaciones, conectan sistemas y permiten que tu negocio evolucione.',
+    cta: 'Deja de duplicar trabajo entre sistemas', secondary: 'Explora capacidades',
+    intro: 'La tecnología debe hacer que el negocio avance con menos fricción.',
+    introText: 'Construimos herramientas conectadas a tu operación: automatizan tareas, integran información y crean nuevas capacidades para crecer.',
+    services: ['Desarrollo web y móvil', 'Sistemas empresariales', 'Software a medida y SaaS', 'Automatización de procesos', 'Integraciones y APIs', 'IA, Machine Learning y agentes'],
+    tag: '02 / INGENIERÍA', visual: 'SYSTEMS', motif: 'Ideas en movimiento.',
+  },
+  marketing: {
+    name: 'Marketing', eyebrow: 'Attention · Strategy · Growth',
+    title: <>Tu negocio merece<br />ser visto.<br /><em>Y elegido.</em></>,
+    description: 'Diseñamos estrategias que fortalecen tu posicionamiento, conectan con tu público y generan nuevas oportunidades comerciales.',
+    cta: 'Deja de pagar campañas que no convierten', secondary: 'Descubre el enfoque',
+    intro: 'La atención importa cuando conecta con una decisión de negocio.',
+    introText: 'Combinamos posicionamiento, creatividad y adquisición para que tu empresa encuentre a su mercado y convierta interés en oportunidades.',
+    services: ['Estrategia de marketing', 'Posicionamiento comercial', 'Campañas de adquisición', 'Publicidad digital', 'Contenido y dirección creativa', 'Estrategia de conversión'],
+    tag: '03 / CRECIMIENTO', visual: 'ATTENTION', motif: 'Haz que cuente.',
+  },
+} as const
 
-// --- Vista Principal de la Landing Page ---
+const servicePaths: Record<Discipline, string> = { branding: '/branding', software: '/software', marketing: '/marketing' }
+
 export default function LandingPage() {
+  const { pathname } = useLocation()
+  const discipline: Discipline = pathname.startsWith('/branding') ? 'branding' : pathname.startsWith('/marketing') ? 'marketing' : 'software'
+  const experience = experiences[discipline]
+  const [submitted, setSubmitted] = useState(false)
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setSubmitted(true)
+  }
+
   return (
-    <main className="relative isolate min-h-screen overflow-hidden bg-[#030308] text-white selection:bg-blue-600/40" id="inicio">
-      
-      {/* --- FONDOS DE LUZ --- */}
-      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute left-1/2 top-0 h-[800px] w-[1400px] -translate-x-1/2 -translate-y-[20%] rounded-full bg-blue-600/20 blur-[180px]" />
-        <div className="absolute -left-20 top-[30%] h-[600px] w-[600px] bg-blue-900/15 blur-[160px] rounded-full" />
-        <div className="absolute -right-20 top-[60%] h-[600px] w-[600px] bg-indigo-900/20 blur-[160px] rounded-full" />
-      </div>
+    <main className={`experience theme-${discipline}`}>
+      <SEO page={discipline} />
+      <Navbar active={discipline} />
 
-      <div className="relative z-10">
-        <Navbar />
-        
-        {/* --- 1. HERO SECTION --- */}
-        <section className="relative mx-auto flex min-h-[85vh] max-w-[1440px] flex-col items-center justify-center px-6 pt-20 text-center">
-          <div className="mb-8 inline-flex items-center gap-3 rounded-full border border-blue-500/30 bg-blue-900/20 px-4 py-1.5 text-[10px] font-bold tracking-[0.2em] text-blue-200 backdrop-blur-md">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute animate-ping rounded-full bg-blue-400 h-full w-full opacity-75"></span>
-              <span className="relative rounded-full bg-blue-500 h-2 w-2"></span>
-            </span>
-            INNOVACIÓN SIN LÍMITES
+      <section className="universe-hero" id="inicio">
+        <div className="hero-orbit" aria-hidden="true"><span /><span /><span /></div>
+        {discipline === 'software' && <img className="hero-backdrop" src={heroBackdrop} alt="" />}
+        <div className="hero-layout">
+          <div className="hero-copy">
+            <p className="eyebrow"><span className="eyebrow-mark" />{experience.eyebrow}</p>
+            <h1>{experience.title}</h1>
+            <p className="hero-description">{experience.description}</p>
+            <div className="hero-actions"><a className="button-primary" href="#contacto">{experience.cta}<ArrowUpRight size={17} /></a><a className="button-text" href="#enfoque">{experience.secondary}<ArrowDown size={15} /></a></div>
           </div>
-          <h1 className="text-[clamp(3.5rem,10vw,8.5rem)] font-black leading-[0.85] tracking-tight text-white drop-shadow-[0_0_50px_rgba(37,99,235,0.3)]">
-            MEXI<span className="text-white/80">WARE</span>
-          </h1>
-          <p className="mt-8 max-w-2xl text-lg font-light leading-relaxed text-white/60 sm:text-xl">
-            Desarrollo de software premium, automatizaciones y ecosistemas de Inteligencia Artificial para empresas que lideran el futuro digital.
-          </p>
-          <div className="mt-10 flex flex-wrap gap-4 justify-center">
-            <a href="#contacto" className="rounded-full bg-blue-600 px-8 py-3.5 text-xs font-semibold tracking-widest text-white transition-all hover:bg-blue-500 hover:shadow-[0_0_30px_rgba(37,99,235,0.5)]">
-              INICIAR PROYECTO
-            </a>
-            <Link to="/servicios" className="rounded-full border border-white/10 bg-white/5 px-8 py-3.5 text-xs font-semibold tracking-widest text-white backdrop-blur-sm transition-all hover:bg-white/10">
-              EXPLORAR SERVICIOS
-            </Link>
+          <div className="hero-art" aria-label={`${experience.name}: ${experience.motif}`}>
+            {discipline === 'branding' && <div className="brand-art"><div className="brand-art-top"><span>MW / STUDIO</span><span>EST. 2024</span></div><div className="brand-monogram">M<span>.</span></div><div className="brand-art-bottom"><span>IDENTIDAD QUE<br />ABRE CAMINO</span><Asterisk size={30} strokeWidth={1} /><span>ESTRATEGIA<br />ANTES QUE FORMA</span></div></div>}
+            {discipline === 'software' && <div className="software-art"><div className="software-glow" /><div className="software-ring ring-one" /><div className="software-ring ring-two" /><div className="software-core"><div className="core-grid"><Code2 size={48} strokeWidth={1.2} /><span>MW / SYSTEM</span></div></div><span className="float-label label-a"><Code2 size={15} /> SOFTWARE</span><span className="float-label label-b"><BrainCircuit size={15} /> INTELLIGENCE</span><span className="float-label label-c"><Layers3 size={15} /> SYSTEMS</span><span className="art-index">M / 02</span></div>}
+            {discipline === 'marketing' && <div className="marketing-art"><div className="campaign-card campaign-back"><span>MAKE IT<br />MATTER</span><Asterisk size={35} /></div><div className="campaign-card campaign-front"><span className="campaign-overline">MEXIWARE / GROWTH</span><span className="campaign-type">MOVE<br /><i>FORWARD</i></span><div className="campaign-footer"><span>STRATEGY THAT<br />CREATES MOMENTUM</span><ArrowUpRight size={24} /></div></div><div className="marketing-sticker">GROW<br />WITH<br />INTENT</div><span className="art-index">M / 03</span></div>}
           </div>
-        </section>
+        </div>
+        <div className="hero-meta"><span>{experience.tag}</span><span>SCROLL TO EXPLORE <ArrowDown size={13} /></span><span>MX · GLOBAL</span></div>
+      </section>
 
-        {/* --- 2. CARRUSEL INFINITO --- */}
-        <section className="relative border-y border-white/10 bg-[#080812]/80 py-12 backdrop-blur-sm overflow-hidden">
-          <div className="flex whitespace-nowrap animate-[scroll_30s_linear_infinite] items-center gap-24 px-12 opacity-60 grayscale hover:grayscale-0 hover:opacity-100">
-            {[...Array(3)].map((_, i) => (
-              <React.Fragment key={i}>
-                <span className="text-2xl font-bold tracking-widest text-white">CDE</span>
-                <span className="text-2xl font-bold tracking-widest text-white">Amata</span>
-                <span className="text-2xl font-bold tracking-widest text-white">INNOVATION</span>
-                <span className="text-2xl font-bold tracking-widest text-white">TRAINING</span>
-              </React.Fragment>
-            ))}
-          </div>
-        </section>
+      <section className="discipline-intro" id="enfoque">
+        <div className="section-index"><span>UNA CAPACIDAD MEXIWARE</span><span>0{Object.keys(experiences).indexOf(discipline) + 1} — 03</span></div>
+        <div className="intro-grid"><h2>{experience.intro}</h2><div><p>{experience.introText}</p><a className="inline-link" href="#capacidades">Conoce lo que hacemos <ArrowUpRight size={16} /></a></div></div>
+      </section>
 
-        {/* --- 3. SECCIÓN SERVICIOS (9 ITEMS BENTO GRID) --- */}
-        <section id="servicios" className="relative mx-auto w-full max-w-[1200px] px-6 py-32">
-          <div className="mb-16 text-center md:text-left">
-            <h4 className="text-[11px] font-bold tracking-[0.4em] text-blue-400 uppercase mb-3">Soluciones Globales</h4>
-            <h2 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl">Nuestros Servicios</h2>
-            <p className="mt-4 max-w-xl text-sm text-white/50">Ingeniería de software de vanguardia adaptada a la era de la inteligencia artificial autónoma.</p>
-          </div>
-          
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            <ServiceBentoCard 
-              title="Creación de Páginas Web" 
-              text="Sitios modernos de alto impacto, ultra rápidos, responsivos y con SEO optimizado desde el código base." 
-              icon={<Globe className="h-6 w-6 text-blue-400" />} 
-            />
-            <ServiceBentoCard 
-              title="Creación de Sistemas Completos" 
-              text="Arquitecturas robustas a medida (ERP, CRM) diseñadas para soportar altas cargas de transacciones." 
-              icon={<Server className="h-6 w-6 text-blue-400" />} 
-            />
-            <ServiceBentoCard 
-              title="Productos SaaS" 
-              text="Diseño y desarrollo de plataformas de Software como Servicio listas para monetizar y escalar en la nube." 
-              icon={<Cloud className="h-6 w-6 text-blue-400" />} 
-            />
-            <ServiceBentoCard 
-              title="Consultoría" 
-              text="Auditorías técnicas exhaustivas, optimización de infraestructura y planeación tecnológica corporativa." 
-              icon={<Briefcase className="h-6 w-6 text-blue-400" />} 
-            />
-            <ServiceBentoCard 
-              title="Capacitación" 
-              text="Formación técnica de alto nivel para equipos de desarrollo orientada a tecnologías emergentes." 
-              icon={<GraduationCap className="h-6 w-6 text-blue-400" />} 
-            />
-            <ServiceBentoCard 
-              title="Agents as a Service" 
-              text="Despliegue de agentes autónomos inteligentes capaces de resolver tareas complejas e interactuar con humanos." 
-              icon={<Bot className="h-6 w-6 text-blue-400" />} 
-            />
-            <ServiceBentoCard 
-              title="Desarrollo Móvil" 
-              text="Aplicaciones móviles nativas e híbridas de alto rendimiento con experiencias de usuario impecables." 
-              icon={<Smartphone className="h-6 w-6 text-blue-400" />} 
-            />
-            <ServiceBentoCard 
-              title="Integración ML, IA y Agentes" 
-              text="Incorporación de Machine Learning y modelos masivos (LLMs) directamente en tus flujos operativos." 
-              icon={<Brain className="h-6 w-6 text-blue-400" />} 
-            />
-            <ServiceBentoCard 
-              title="Integración con APIs" 
-              text="Interconexión fluida y segura entre cualquier software, pasarela de pago o sistema de terceros." 
-              icon={<Webhook className="h-6 w-6 text-blue-400" />} 
-            />
-          </div>
-        </section>
+      <section className="capabilities" id="capacidades">
+        <div className="capabilities-heading"><div><p className="eyebrow"><span className="eyebrow-mark" />CAPACIDADES</p><h2>Lo que tu negocio<br /><em>necesita resolver.</em></h2></div><p>Elegimos el enfoque a partir de tus objetivos. Cada capacidad puede trabajar por sí sola o conectarse con las demás.</p></div>
+        <div className="capability-list">{experience.services.map((service, index) => <article key={service} className="capability-row"><span className="capability-number">0{index + 1}</span><h3>{service}</h3><span className="capability-icon">{discipline === 'branding' ? <Brush /> : discipline === 'software' ? <Blocks /> : <ChartNoAxesCombined />}</span><ArrowUpRight className="row-arrow" /></article>)}</div>
+      </section>
 
-        {/* --- 4. SECCIÓN DEPARTAMENTOS --- */}
-        <section id="departamentos" className="relative border-t border-white/5 bg-[#05050d] py-32">
-          <div className="mx-auto w-full max-w-[1200px] px-6">
-            <div className="mb-16 text-center">
-              <h4 className="text-[11px] font-bold tracking-[0.4em] text-blue-400 uppercase mb-3">Estructura Organizacional</h4>
-              <h2 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl">Nuestros Departamentos</h2>
-            </div>
+      <section className="connected-section">
+        <div className="connected-heading"><p className="eyebrow"><span className="eyebrow-mark" />UNA COMPAÑÍA. TRES DISCIPLINAS.</p><h2>Tu negocio no necesita<br />esfuerzos aislados.<br /><em>Necesita una estrategia conectada.</em></h2><p>Unimos identidad, tecnología y crecimiento comercial para ayudar a las empresas a consolidarse y desarrollar su potencial. Tú eliges por dónde empezar.</p></div>
+        <div className="discipline-map">{(['branding', 'software', 'marketing'] as Discipline[]).map((item, index) => <Link key={item} to={servicePaths[item]} className={`map-card map-${item}`}><span>0{index + 1} / MEXIWARE</span><strong>{item}</strong><small>{item === 'branding' ? 'Construye identidad y percepción.' : item === 'software' ? 'Crea capacidades para operar y escalar.' : 'Conecta tu negocio con su mercado.'}</small><ArrowUpRight size={18} /></Link>)}</div>
+      </section>
 
-            <div className="grid gap-8 md:grid-cols-2">
-              <DepartmentCard 
-                title="Mexiware Solutions" 
-                subtitle="División de Consultoría" 
-                description="Expertos enfocados en guiar la transformación digital de tu negocio a través de auditorías de sistemas, optimización de recursos en la nube y planeamiento estratégico." 
-              />
-              <DepartmentCard 
-                title="Mexiware Innovation" 
-                subtitle="División I + D" 
-                description="El laboratorio donde creamos el mañana. Investigación aplicada en tecnologías emergentes, Web3 y prototipado rápido de arquitecturas de software disruptivas." 
-              />
-              <DepartmentCard 
-                title="Mexiware AI" 
-                subtitle="División de Inteligencia Artificial" 
-                description="Ingeniería avanzada de datos, entrenamiento de modelos predictivos y creación e integración de Agentes Autónomos Inteligentes (AaaS) para automatización extrema." 
-              />
-              <DepartmentCard 
-                title="Mexiware Training" 
-                subtitle="Capacitación Profesional" 
-                description="Programas in-company de nivel senior para formar y actualizar equipos tecnológicos en metodologías ágiles, stacks modernos de programación e IA." 
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* --- 5. SECCIÓN CONTACTO --- */}
-        <section id="contacto" className="relative mx-auto w-full max-w-[1200px] px-6 py-32">
-          <div className="grid gap-12 lg:grid-cols-2">
-            <div>
-              <h4 className="text-[11px] font-bold tracking-[0.4em] text-blue-400 uppercase mb-3">Comienza hoy</h4>
-              <h2 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl">Hablemos de tu próximo gran paso.</h2>
-              <p className="mt-6 text-base text-white/60 leading-relaxed">
-                ¿Tienes una idea SaaS, necesitas integrar inteligencia artificial o requieres una consultoría de sistemas? Escríbenos y nuestro equipo senior se pondrá en contacto contigo.
-              </p>
-              
-              <div className="mt-10 space-y-4 text-sm text-white/50">
-                <div className="flex items-center gap-4">
-                  <span className="text-blue-400">⚡</span>
-                  <span>Respuestas en menos de 24 horas laborables.</span>
-                </div>
-                <div className="flex items-center gap-4">
-                  <span className="text-blue-400">🌐</span>
-                  <span>Soporte e ingeniería remota global.</span>
-                </div>
-              </div>
-            </div>
-
-            <form onSubmit={(e) => e.preventDefault()} className="rounded-[2rem] border border-white/5 bg-[#0a0a12] p-8 md:p-10 space-y-6">
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-white/40 mb-2">Nombre Completo</label>
-                <input type="text" className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder-white/20 focus:border-blue-500/50 focus:outline-none focus:ring-1 focus:ring-blue-500/50" placeholder="John Doe" />
-              </div>
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-white/40 mb-2">Correo Electrónico</label>
-                <input type="email" className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder-white/20 focus:border-blue-500/50 focus:outline-none focus:ring-1 focus:ring-blue-500/50" placeholder="john@company.com" />
-              </div>
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-white/40 mb-2">Mensaje / Requerimiento</label>
-                <textarea rows={4} className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder-white/20 focus:border-blue-500/50 focus:outline-none focus:ring-1 focus:ring-blue-500/50" placeholder="Cuéntanos sobre tu proyecto o servicio de interés..."></textarea>
-              </div>
-              <button type="submit" className="w-full rounded-xl bg-blue-600 py-4 text-xs font-bold tracking-widest text-white transition-all hover:bg-blue-500 hover:shadow-[0_0_20px_rgba(37,99,235,0.3)]">
-                ENVIAR MENSAJE VIA RADAR
-              </button>
-            </form>
-          </div>
-        </section>
-
-        {/* --- FOOTER --- */}
-        <footer className="border-t border-white/5 bg-[#020205] py-12 text-center text-[10px] tracking-[0.2em] text-white/30">
-          © {new Date().getFullYear()} MEXIWARE CO. TODOS LOS DERECHOS RESERVADOS.
-        </footer>
-      </div>
+      <section className="contact-section" id="contacto"><div className="contact-copy"><p className="eyebrow"><span className="eyebrow-mark" />EL SIGUIENTE PASO</p><h2>¿Qué quieres<br /><em>mejorar?</em></h2><p>Cuéntanos qué está buscando tu empresa. Si aún no sabes qué servicio necesitas, podemos ayudarte a encontrar el punto de partida.</p><div className="contact-note"><Sparkles size={17} /><span>Una conversación para entender el negocio y definir prioridades.</span></div></div>
+        <form className="contact-form" onSubmit={handleSubmit}>
+          {submitted ? <div className="form-success" role="status"><Radio size={24} /><h3>Gracias por contarnos.</h3><p>Tu mensaje quedó listo. Para recibirlo, conecta este formulario con tu canal de contacto.</p></div> : <>
+            <label>Tu nombre<input name="name" required placeholder="Nombre y apellido" /></label><label>Correo de trabajo<input name="email" type="email" required placeholder="nombre@empresa.com" /></label><label>¿En qué podemos ayudarte?<select name="service" defaultValue={discipline}><option value="branding">Branding e identidad</option><option value="software">Software y tecnología</option><option value="marketing">Marketing y crecimiento</option><option value="orientacion">No sé por dónde empezar</option></select></label><label>Cuéntanos un poco más<textarea name="message" rows={3} required placeholder="¿Qué quieres mejorar en tu negocio?" /></label><button type="submit" className="button-primary">Enviar consulta <ArrowUpRight size={17} /></button><small>Usaremos estos datos únicamente para dar seguimiento a tu consulta.</small>
+          </>}</form>
+      </section>
+      <footer className="site-footer"><Link to="/" className="footer-logo"><img src={mexiwareLogo} alt="MEXIWARE" /></Link><span>Una compañía. Tres disciplinas. Una visión de crecimiento.</span><a href="#inicio">Volver arriba ↑</a><small>© {new Date().getFullYear()} MEXIWARE</small></footer>
     </main>
   )
 }
