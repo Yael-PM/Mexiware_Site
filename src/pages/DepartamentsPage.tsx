@@ -9,3 +9,4 @@ const DepartamentsPage = () => {
 };
 
 export default DepartamentsPage;
+
