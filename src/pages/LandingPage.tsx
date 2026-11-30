@@ -1,10 +1,11 @@
-import { useState, type FormEvent } from 'react'
+import { type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ArrowDown, ArrowUpRight, Asterisk, Blocks, BrainCircuit, Brush, ChartNoAxesCombined, Code2, Layers3, Radio, Sparkles } from 'lucide-react'
 import { Navbar } from '../components/Navbar'
 import { SEO } from '../components/SEO'
 import mexiwareLogo from '../assets/MEXIWARE.png'
 import heroBackdrop from '../assets/Hero_Back.jpeg'
+import { useSendMail } from '../hooks/useSendMail'
 
 type Discipline = 'branding' | 'software' | 'marketing'
 
@@ -47,11 +48,20 @@ export default function LandingPage() {
   const { pathname } = useLocation()
   const discipline: Discipline = pathname.startsWith('/branding') ? 'branding' : pathname.startsWith('/marketing') ? 'marketing' : 'software'
   const experience = experiences[discipline]
-  const [submitted, setSubmitted] = useState(false)
+  const { loading, error, success, submit } = useSendMail()
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setSubmitted(true)
+    const target = event.currentTarget
+    const form = new FormData(target)
+    const service = String(form.get('service') ?? '')
+    const sent = await submit({
+      name: String(form.get('name') ?? ''),
+      email: String(form.get('email') ?? ''),
+      subject: `Consulta de ${experience.name}: ${service}`,
+      message: String(form.get('message') ?? ''),
+    })
+    if (sent) target.reset()
   }
 
   return (
@@ -94,10 +104,11 @@ export default function LandingPage() {
       </section>
 
       <section className="contact-section" id="contacto"><div className="contact-copy"><p className="eyebrow"><span className="eyebrow-mark" />EL SIGUIENTE PASO</p><h2>¿Qué quieres<br /><em>mejorar?</em></h2><p>Cuéntanos qué está buscando tu empresa. Si aún no sabes qué servicio necesitas, podemos ayudarte a encontrar el punto de partida.</p><div className="contact-note"><Sparkles size={17} /><span>Una conversación para entender el negocio y definir prioridades.</span></div></div>
-        <form className="contact-form" onSubmit={handleSubmit}>
-          {submitted ? <div className="form-success" role="status"><Radio size={24} /><h3>Gracias por contarnos.</h3><p>Tu mensaje quedó listo. Para recibirlo, conecta este formulario con tu canal de contacto.</p></div> : <>
-            <label>Tu nombre<input name="name" required placeholder="Nombre y apellido" /></label><label>Correo de trabajo<input name="email" type="email" required placeholder="nombre@empresa.com" /></label><label>¿En qué podemos ayudarte?<select name="service" defaultValue={discipline}><option value="branding">Branding e identidad</option><option value="software">Software y tecnología</option><option value="marketing">Marketing y crecimiento</option><option value="orientacion">No sé por dónde empezar</option></select></label><label>Cuéntanos un poco más<textarea name="message" rows={3} required placeholder="¿Qué quieres mejorar en tu negocio?" /></label><button type="submit" className="button-primary">Enviar consulta <ArrowUpRight size={17} /></button><small>Usaremos estos datos únicamente para dar seguimiento a tu consulta.</small>
-          </>}</form>
+        {success ? <div className="contact-form form-success" role="status"><Radio size={24} /><h3>Gracias por contarnos.</h3><p>Recibimos tu mensaje y pronto nos pondremos en contacto.</p></div> : <form className="contact-form" onSubmit={handleSubmit}>
+            <label>Tu nombre<input name="name" required placeholder="Nombre y apellido" /></label><label>Correo de trabajo<input name="email" type="email" required placeholder="nombre@empresa.com" /></label><label>¿En qué podemos ayudarte?<select name="service" defaultValue={discipline}><option value="branding">Branding e identidad</option><option value="software">Software y tecnología</option><option value="marketing">Marketing y crecimiento</option><option value="orientacion">No sé por dónde empezar</option></select></label><label>Cuéntanos un poco más<textarea name="message" rows={3} required placeholder="¿Qué quieres mejorar en tu negocio?" /></label>
+            {error && <p className="form-error" role="alert">{error}</p>}
+            <button type="submit" className="button-primary" disabled={loading}>{loading ? 'Enviando…' : 'Enviar consulta'} <ArrowUpRight size={17} /></button><small>Usaremos estos datos únicamente para dar seguimiento a tu consulta.</small>
+          </form>}
       </section>
       <footer className="site-footer"><Link to="/" className="footer-logo"><img src={mexiwareLogo} alt="MEXIWARE" /></Link><span>Una compañía. Tres disciplinas. Una visión de crecimiento.</span><a href="#inicio">Volver arriba ↑</a><small>© {new Date().getFullYear()} MEXIWARE</small></footer>
     </main>
